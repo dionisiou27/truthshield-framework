@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruthShield — Strategic Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400;1,700&family=Source+Sans+3:wght@300;400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120; --bg-light: #111b30; --border: #1c2a45; --text: #e8e4dc;
+  --text-dim: #9a9488; --text-muted: #5c5750; --gold: #d4a94c;
+  --gold-dim: rgba(212,169,76,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Source Sans 3',sans-serif; -webkit-font-smoothing:antialiased; }
+a { text-decoration: none; color: inherit; }
+
+.page { max-width:1000px; margin:0 auto; padding:80px 64px; min-height:100vh; }
+
+.hero {
+  margin-bottom: 64px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.2s forwards;
+}
+
+.hero-eyebrow {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 32px;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 6vw, 80px);
+  font-weight: 800;
+  line-height: 1.0;
+  color: var(--text);
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+
+.hero-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  max-width: 600px;
+  margin-bottom: 32px;
+}
+
+.hero-line {
+  width: 80px;
+  height: 1px;
+  background: var(--gold);
+  margin-bottom: 32px;
+}
+
+.hero-meta {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  line-height: 2;
+}
+.hero-meta span { color: var(--text-dim); }
+
+/* Navigation cards */
+.nav-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.5s forwards;
+}
+
+.nav-card {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  padding: 28px 32px;
+  background: var(--bg-light);
+  border-left: 2px solid var(--border);
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.nav-card:hover {
+  border-left-color: var(--gold);
+  background: rgba(212,169,76,0.03);
+  transform: translateX(4px);
+}
+
+.nav-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.nav-content {}
+
+.nav-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.nav-desc {
+  font-size: 14px;
+  color: var(--text-dim);
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.nav-arrow {
+  font-size: 18px;
+  color: var(--text-muted);
+  transition: color 0.4s ease, transform 0.4s ease;
+}
+
+.nav-card:hover .nav-arrow {
+  color: var(--gold);
+  transform: translateX(4px);
+}
+
+/* Core message */
+.core-message {
+  margin-top: 64px;
+  padding: 40px 48px;
+  border-left: 2px solid var(--gold);
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+
+.core-message p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.core-message .attr {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-top: 16px;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* Footer */
+.foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  animation: fadeIn 1s ease 1s forwards;
+}
+
+.foot-brand {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.foot-brand span { color: var(--gold); font-weight: 600; }
+
+.foot-right {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+@media (max-width:700px) {
+  .page { padding:40px 24px; }
+  .nav-card { grid-template-columns: 48px 1fr 24px; padding: 20px 16px; }
+  .nav-num { font-size: 22px; }
+  .nav-title { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Strategic Framework</div>
+    <h1 class="hero-title">TRUTH<br>SHIELD</h1>
+    <p class="hero-subtitle">Cognitive security infrastructure for democratic information spaces. Seven strategic insights in one visual framework.</p>
+    <div class="hero-line"></div>
+    <div class="hero-meta">
+      <span>Author:</span> Dionysios Andres<br>
+      <span>Version:</span> May 2026<br>
+      <span>Classification:</span> Internal &mdash; Team Distribution
+    </div>
+  </div>
+
+  <div class="nav-grid">
+
+    <a href="pages/01-visibility-gap.html" class="nav-card">
+      <div class="nav-num">01</div>
+      <div class="nav-content">
+        <div class="nav-title">The Visibility Gap</div>
+        <div class="nav-desc">A design deficit, not a knowledge deficit</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/02-funhouse-mirror.html" class="nav-card">
+      <div class="nav-num">02</div>
+      <div class="nav-content">
+        <div class="nav-title">The Funhouse Mirror</div>
+        <div class="nav-desc">How platforms manufacture false consensus</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/03-bystander-reversal.html" class="nav-card">
+      <div class="nav-num">03</div>
+      <div class="nav-content">
+        <div class="nav-title">Bystander Effect Reversal</div>
+        <div class="nav-desc">Visible counter-speech as social proof</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/04-popint.html" class="nav-card">
+      <div class="nav-num">04</div>
+      <div class="nav-content">
+        <div class="nav-title">Population Intelligence</div>
+        <div class="nav-desc">Why institutional lecturing fails &mdash; and what replaces it</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/05-chronos-kairos.html" class="nav-card">
+      <div class="nav-num">05</div>
+      <div class="nav-content">
+        <div class="nav-title">Chronos vs. Kairos</div>
+        <div class="nav-desc">The war between institutional time and the viral moment</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/06-lighthouse-principle.html" class="nav-card">
+      <div class="nav-num">06</div>
+      <div class="nav-content">
+        <div class="nav-title">The Lighthouse Principle</div>
+        <div class="nav-desc">Parasocial infrastructure and trusted-voice status</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+    <a href="pages/07-immutable-constraint.html" class="nav-card">
+      <div class="nav-num">07</div>
+      <div class="nav-content">
+        <div class="nav-title">The Immutable Constraint</div>
+        <div class="nav-desc">Why truth cannot be optimized &mdash; and what can</div>
+      </div>
+      <div class="nav-arrow">&rarr;</div>
+    </a>
+
+  </div>
+
+  <div class="core-message">
+    <p>They fabricate consensus. We restore it.</p>
+    <div class="attr">&mdash; TruthShield</div>
+  </div>
+
+  <div class="foot">
+    <div class="foot-brand"><span>TruthShield</span> &mdash; Cognitive Security Infrastructure</div>
+    <div class="foot-right">Confidential &mdash; Do not distribute externally</div>
+  </div>
+
+</div>
+</body>
+</html>

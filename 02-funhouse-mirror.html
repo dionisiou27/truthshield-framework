@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400;1,700&family=Source+Sans+3:wght@300;400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --bg-light: #111b30;
+  --border: #1c2a45;
+  --text: #e8e4dc;
+  --text-dim: #9a9488;
+  --text-muted: #5c5750;
+  --gold: #d4a94c;
+  --gold-dim: rgba(212, 169, 76, 0.12);
+  --red: #c44d4d;
+  --red-dim: rgba(196, 77, 77, 0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Source Sans 3', sans-serif; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1200px; margin: 0 auto; padding: 72px 64px; min-height: 100vh; }
+
+.eyebrow {
+  font-family: 'Source Code Pro', monospace; font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 48px;
+  opacity: 0; animation: fadeIn 1s ease 0.2s forwards;
+}
+.title-block { margin-bottom: 24px; opacity: 0; animation: fadeIn 1s ease 0.4s forwards; }
+.title { font-family: 'Playfair Display', serif; font-size: clamp(40px, 5.5vw, 72px); font-weight: 800; line-height: 1.05; color: var(--text); letter-spacing: -0.5px; margin-bottom: 16px; }
+.title-italic { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; font-size: clamp(20px, 2.5vw, 28px); color: var(--text-dim); line-height: 1.4; max-width: 680px; }
+.divider { width: 80px; height: 1px; background: var(--gold); margin: 48px 0; opacity: 0; animation: fadeIn 1s ease 0.5s forwards; }
+
+/* The distortion visual */
+.distortion-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 72px;
+  align-items: start;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.6s forwards;
+}
+
+/* Left: the bar visual */
+.bar-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.bar-group-label {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bar-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  width: 100px;
+  text-align: right;
+  font-weight: 300;
+}
+
+.bar-track {
+  flex: 1;
+  height: 32px;
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bar-fill.red {
+  background: linear-gradient(90deg, rgba(196, 77, 77, 0.3), rgba(196, 77, 77, 0.5));
+  color: var(--red);
+}
+
+.bar-fill.dim {
+  background: linear-gradient(90deg, rgba(90, 138, 181, 0.15), rgba(90, 138, 181, 0.25));
+  color: var(--text-dim);
+}
+
+.bar-fill.gold {
+  background: linear-gradient(90deg, rgba(212, 169, 76, 0.2), rgba(212, 169, 76, 0.4));
+  color: var(--gold);
+}
+
+/* Versus block */
+.vs-block {
+  margin: 24px 0;
+  padding: 20px 24px;
+  background: var(--red-dim);
+  border: 1px solid rgba(196, 77, 77, 0.12);
+  text-align: center;
+}
+
+.vs-big {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1;
+}
+
+.vs-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+/* Right: cascade */
+.cascade {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.cascade-step {
+  padding: 28px 28px;
+  position: relative;
+  border-left: 2px solid var(--border);
+  transition: border-color 0.4s ease;
+}
+
+.cascade-step:hover { border-left-color: var(--gold); }
+
+.cascade-step::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 32px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  transition: border-color 0.4s ease;
+}
+
+.cascade-step:hover::before { border-color: var(--gold); background: var(--gold-dim); }
+
+.cascade-step:last-child { border-left-color: var(--red); }
+.cascade-step:last-child::before { border-color: var(--red); }
+
+.step-num {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.step-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.step-body {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.step-body strong { color: var(--text); font-weight: 500; }
+
+.cascade-arrow {
+  text-align: center;
+  padding: 4px 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  margin-left: 28px;
+}
+
+.cascade-result {
+  margin-top: 8px;
+  padding: 24px 28px;
+  background: var(--red-dim);
+  border: 1px solid rgba(196, 77, 77, 0.15);
+  border-left: 2px solid var(--red);
+}
+
+.result-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+
+.result-body {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+
+/* Quote */
+.quote {
+  margin-top: 56px;
+  padding: 36px 40px;
+  border-left: 2px solid var(--gold);
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+.quote p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 20px; line-height: 1.5; color: var(--text); }
+.quote .attr { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 1.5px; color: var(--gold); margin-top: 16px; text-transform: uppercase; font-style: normal; }
+
+.foot {
+  margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  opacity: 0; animation: fadeIn 1s ease 1s forwards;
+}
+.foot-brand { font-family: 'Source Code Pro', monospace; font-size: 10px; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
+.foot-brand span { color: var(--gold); font-weight: 600; }
+.foot-page { font-family: 'Source Code Pro', monospace; font-size: 10px; color: var(--text-muted); }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 900px) { .page { padding: 40px 24px; } .distortion-section { grid-template-columns: 1fr; gap: 48px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">TruthShield &mdash; Strategic Framework &nbsp;|&nbsp; 02 / 07</div>
+
+  <div class="title-block">
+    <h1 class="title">THE FUNHOUSE MIRROR</h1>
+    <div class="title-italic">How Platforms Manufacture False Consensus</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="distortion-section">
+
+    <!-- Left: Data visualization -->
+    <div class="bar-visual">
+
+      <div>
+        <div class="bar-group-label">Who creates misinformation?</div>
+        <div class="bar-row">
+          <div class="bar-label">Users</div>
+          <div class="bar-track">
+            <div class="bar-fill red" style="width: 3%"></div>
+          </div>
+        </div>
+        <div style="height: 6px"></div>
+        <div class="bar-row">
+          <div class="bar-label">Content</div>
+          <div class="bar-track">
+            <div class="bar-fill red" style="width: 80%">80%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs-block">
+        <div class="vs-big">0.1% &rarr; 80%</div>
+        <div class="vs-sub">of users generate 80% of misinformation content</div>
+      </div>
+
+      <div>
+        <div class="bar-group-label">Conspiracy ecosystems</div>
+        <div class="bar-row">
+          <div class="bar-label">Accounts</div>
+          <div class="bar-track">
+            <div class="bar-fill gold" style="width: 5%"></div>
+          </div>
+        </div>
+        <div style="height: 6px"></div>
+        <div class="bar-row">
+          <div class="bar-label">Content</div>
+          <div class="bar-track">
+            <div class="bar-fill gold" style="width: 70%">70%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs-block" style="background: var(--gold-dim); border-color: rgba(212,169,76,0.12);">
+        <div class="vs-big" style="color: var(--gold);">~100 accounts</div>
+        <div class="vs-sub">generate 70% of conspiracy content in some national ecosystems</div>
+      </div>
+
+    </div>
+
+    <!-- Right: Psychological cascade -->
+    <div class="cascade">
+
+      <div class="cascade-step">
+        <div class="step-num">Stage 01</div>
+        <div class="step-title">The Bystander Effect</div>
+        <div class="step-body">A false claim goes uncontested. Users infer that <strong>intervention is unnecessary</strong> because no one else is intervening. Passivity breeds passivity.</div>
+      </div>
+
+      <div class="cascade-step">
+        <div class="step-num">Stage 02</div>
+        <div class="step-title">Pluralistic Ignorance</div>
+        <div class="step-body">Individuals <strong>privately reject</strong> the claim but assume everyone else supports it because they see no public dissent. The silence becomes the signal.</div>
+      </div>
+
+      <div class="cascade-step">
+        <div class="step-num">Stage 03</div>
+        <div class="step-title">The Spiral of Silence</div>
+        <div class="step-body">The moderate majority perceives itself as a minority. It <strong>withdraws from expression</strong> entirely. The extreme voices occupy the full field of vision.</div>
+      </div>
+
+      <div class="cascade-result">
+        <div class="result-title">Manufactured Consensus</div>
+        <div class="result-body">The illusion hardens. What 0.1% believe appears to be what everyone believes. Not a lack of intelligence. A social inference of reality.</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Quote -->
+  <div class="quote">
+    <p>This is not a lack of intelligence; it is a social inference of reality. When the majority withdraws, the extreme voices occupy the entire field of vision, hardening the illusion of consensus.</p>
+    <div class="attr">&mdash; Andres (2026), Back Into the Cave</div>
+  </div>
+
+  <div class="foot">
+    <div class="foot-brand"><span>TruthShield</span> &mdash; Cognitive Security Infrastructure</div>
+    <div class="foot-page">Page 5 of 16</div>
+  </div>
+
+</div>
+</body>
+</html>

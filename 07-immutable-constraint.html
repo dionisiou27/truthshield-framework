@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400;1,700&family=Source+Sans+3:wght@300;400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120; --bg-light: #111b30; --border: #1c2a45; --text: #e8e4dc;
+  --text-dim: #9a9488; --text-muted: #5c5750; --gold: #d4a94c;
+  --gold-dim: rgba(212,169,76,0.12); --red: #c44d4d; --red-dim: rgba(196,77,77,0.08);
+  --green: #4daa6d; --green-dim: rgba(77,170,109,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Source Sans 3',sans-serif; -webkit-font-smoothing:antialiased; }
+.page { max-width:1200px; margin:0 auto; padding:72px 64px; min-height:100vh; }
+.eyebrow { font-family:'Source Code Pro',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:48px; opacity:0; animation:fadeIn 1s ease .2s forwards; }
+.title-block { margin-bottom:24px; opacity:0; animation:fadeIn 1s ease .4s forwards; }
+.title { font-family:'Playfair Display',serif; font-size:clamp(40px,5.5vw,72px); font-weight:800; line-height:1.05; color:var(--text); letter-spacing:-0.5px; margin-bottom:16px; }
+.title-italic { font-family:'Playfair Display',serif; font-style:italic; font-weight:400; font-size:clamp(20px,2.5vw,28px); color:var(--text-dim); line-height:1.4; max-width:680px; }
+.divider { width:80px; height:1px; background:var(--gold); margin:48px 0; opacity:0; animation:fadeIn 1s ease .5s forwards; }
+
+/* Architecture diagram */
+.arch-section {
+  opacity: 0;
+  animation: fadeIn 1s ease 0.6s forwards;
+}
+
+.arch-diagram {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 0;
+  margin-bottom: 48px;
+}
+
+.arch-side {
+  padding: 0;
+}
+
+.arch-header {
+  padding: 16px 24px;
+  text-align: center;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.mutable-header { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,169,76,0.15); border-bottom: none; }
+.immutable-header { background: var(--red-dim); color: var(--red); border: 1px solid rgba(196,77,77,0.15); border-bottom: none; }
+
+.arch-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arch-item {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mutable-item { background: rgba(212,169,76,0.04); border: 1px solid rgba(212,169,76,0.08); }
+.immutable-item { background: rgba(196,77,77,0.04); border: 1px solid rgba(196,77,77,0.08); }
+
+.item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  font-family: 'Source Code Pro', monospace;
+  font-weight: 500;
+}
+
+.mutable-item .item-icon { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,169,76,0.2); }
+.immutable-item .item-icon { background: var(--red-dim); color: var(--red); border: 1px solid rgba(196,77,77,0.2); }
+
+.item-content { flex: 1; }
+
+.item-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.item-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+/* Center wall */
+.arch-wall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.wall-line {
+  width: 2px;
+  flex: 1;
+  background: linear-gradient(180deg, var(--gold), var(--red));
+}
+
+.wall-label {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  padding: 12px 0;
+}
+
+/* Core principle */
+.core {
+  padding: 36px;
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.core-label {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.core-statement {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.4;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Explanation cards */
+.explain {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+
+.explain-card {
+  padding: 28px;
+  background: var(--bg-light);
+  border-top: 2px solid var(--border);
+  transition: border-color 0.4s ease;
+}
+.explain-card:hover { border-top-color: var(--gold); }
+
+.explain-tag {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.explain-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.explain-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.explain-body strong { color: var(--text); font-weight: 500; }
+
+.quote {
+  margin-top:56px; padding:36px 40px; border-left:2px solid var(--gold);
+  opacity:0; animation:fadeIn 1s ease 1s forwards;
+}
+.quote p { font-family:'Playfair Display',serif; font-style:italic; font-size:20px; line-height:1.5; color:var(--text); }
+.quote .attr { font-family:'Source Code Pro',monospace; font-size:10px; letter-spacing:1.5px; color:var(--gold); margin-top:16px; text-transform:uppercase; font-style:normal; }
+
+.foot { margin-top:64px; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; opacity:0; animation:fadeIn 1s ease 1.1s forwards; }
+.foot-brand { font-family:'Source Code Pro',monospace; font-size:10px; letter-spacing:2px; color:var(--text-muted); text-transform:uppercase; }
+.foot-brand span { color:var(--gold); font-weight:600; }
+.foot-page { font-family:'Source Code Pro',monospace; font-size:10px; color:var(--text-muted); }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:900px) { .page { padding:40px 24px; } .arch-diagram { grid-template-columns:1fr; } .arch-wall { flex-direction:row; padding:16px; } .wall-line { height:2px; width:100%; } .wall-label { writing-mode:horizontal-tb; transform:none; } .explain { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">TruthShield &mdash; Strategic Framework &nbsp;|&nbsp; 07 / 07</div>
+
+  <div class="title-block">
+    <h1 class="title">THE IMMUTABLE CONSTRAINT</h1>
+    <div class="title-italic">Why Truth Cannot Be Optimized &mdash; and What Can</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="arch-section">
+
+    <div class="arch-diagram">
+      <!-- Mutable side -->
+      <div class="arch-side">
+        <div class="arch-header mutable-header">Mutable Parameters &mdash; Optimized</div>
+        <div class="arch-items">
+          <div class="arch-item mutable-item">
+            <div class="item-icon">T</div>
+            <div class="item-content">
+              <div class="item-name">Tone</div>
+              <div class="item-desc">Register matching per audience segment and platform context</div>
+            </div>
+          </div>
+          <div class="arch-item mutable-item">
+            <div class="item-icon">F</div>
+            <div class="item-content">
+              <div class="item-name">Format</div>
+              <div class="item-desc">Plain text, structured, visual, thread-length, video-caption</div>
+            </div>
+          </div>
+          <div class="arch-item mutable-item">
+            <div class="item-icon">P</div>
+            <div class="item-content">
+              <div class="item-name">Persona</div>
+              <div class="item-desc">Thompson Sampling routes to highest-performing voice</div>
+            </div>
+          </div>
+          <div class="arch-item mutable-item">
+            <div class="item-icon">&Delta;</div>
+            <div class="item-content">
+              <div class="item-name">Delivery Speed</div>
+              <div class="item-desc">Pipeline optimization for kairotic window intervention</div>
+            </div>
+          </div>
+          <div class="arch-item mutable-item">
+            <div class="item-icon">#</div>
+            <div class="item-content">
+              <div class="item-name">Targeting</div>
+              <div class="item-desc">Node selection based on engagement concentration</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wall -->
+      <div class="arch-wall">
+        <div class="wall-line"></div>
+        <div class="wall-label">Firewall</div>
+        <div class="wall-line"></div>
+      </div>
+
+      <!-- Immutable side -->
+      <div class="arch-side">
+        <div class="arch-header immutable-header">Immutable Parameters &mdash; Protected</div>
+        <div class="arch-items">
+          <div class="arch-item immutable-item">
+            <div class="item-icon">&#x2714;</div>
+            <div class="item-content">
+              <div class="item-name">Factual Content</div>
+              <div class="item-desc">Claims must be verifiably accurate. No exceptions.</div>
+            </div>
+          </div>
+          <div class="arch-item immutable-item">
+            <div class="item-icon">&#x1F517;</div>
+            <div class="item-content">
+              <div class="item-name">Source Authority</div>
+              <div class="item-desc">Every intervention links to retrievable, checkable evidence</div>
+            </div>
+          </div>
+          <div class="arch-item immutable-item">
+            <div class="item-icon">&#x26A0;</div>
+            <div class="item-content">
+              <div class="item-name">Uncertainty Encoding</div>
+              <div class="item-desc">Contested claims are hedged. Low confidence = no deployment.</div>
+            </div>
+          </div>
+          <div class="arch-item immutable-item">
+            <div class="item-icon">&#x1F6AB;</div>
+            <div class="item-content">
+              <div class="item-name">Red Lines</div>
+              <div class="item-desc">No election interference. No targeting individuals. No covert ops.</div>
+            </div>
+          </div>
+          <div class="arch-item immutable-item">
+            <div class="item-icon">&#x1F441;</div>
+            <div class="item-content">
+              <div class="item-name">Human Review</div>
+              <div class="item-desc">87-second HITL approval. Not optional. Not automatable.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Core statement -->
+    <div class="core">
+      <div class="core-label">The Design Principle</div>
+      <div class="core-statement">&ldquo;The system optimizes how it says it, but not what it says.&rdquo;</div>
+    </div>
+
+    <!-- Explanation -->
+    <div class="explain">
+      <div class="explain-card">
+        <div class="explain-tag">The Risk</div>
+        <div class="explain-title">Reward Poisoning</div>
+        <div class="explain-body">Algorithms reward emotional salience and outrage. If you optimize for reach without constraints, you drift into the <strong>same toxic tactics</strong> disinformation uses. The system becomes what it was built to fight.</div>
+      </div>
+      <div class="explain-card">
+        <div class="explain-tag">The Solution</div>
+        <div class="explain-title">Structural Separation</div>
+        <div class="explain-body">By architecturally separating what can be optimized from what cannot, TruthShield becomes <strong>algorithmically competitive without compromising epistemic integrity</strong>. The firewall is not a policy. It is code.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="quote">
+    <p>To prevent a truth-delivery system from drifting into the toxic tactics of disinformation, we must separate its parameters: what it optimizes for reach, and what it structurally cannot change.</p>
+    <div class="attr">&mdash; Andres (2026), Back Into the Cave</div>
+  </div>
+
+  <div class="foot">
+    <div class="foot-brand"><span>TruthShield</span> &mdash; Cognitive Security Infrastructure</div>
+    <div class="foot-page">Page 15 of 16</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Visibility Gap</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400;1,700&family=Source+Sans+3:wght@300;400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120;
+  --bg-light: #111b30;
+  --border: #1c2a45;
+  --border-light: #263654;
+  --text: #e8e4dc;
+  --text-dim: #9a9488;
+  --text-muted: #5c5750;
+  --gold: #d4a94c;
+  --gold-dim: rgba(212, 169, 76, 0.12);
+  --gold-mid: rgba(212, 169, 76, 0.25);
+  --red: #c44d4d;
+  --red-dim: rgba(196, 77, 77, 0.10);
+  --blue: #5a8ab5;
+  --blue-dim: rgba(90, 138, 181, 0.10);
+  --slate: #3a4a65;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Source Sans 3', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 64px;
+  min-height: 100vh;
+}
+
+/* Eyebrow */
+.eyebrow {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.2s forwards;
+}
+
+/* Title block */
+.title-block {
+  margin-bottom: 64px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.4s forwards;
+}
+
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 5.5vw, 72px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+
+.title-italic {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(20px, 2.5vw, 28px);
+  color: var(--text-dim);
+  line-height: 1.4;
+  max-width: 680px;
+}
+
+/* Divider */
+.divider {
+  width: 80px;
+  height: 1px;
+  background: var(--gold);
+  margin: 48px 0;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.5s forwards;
+}
+
+/* Main content: two columns */
+.content {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 72px;
+  align-items: start;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.6s forwards;
+}
+
+/* Quadrant */
+.quadrant-wrap {
+  position: relative;
+  padding-left: 40px;
+  padding-bottom: 40px;
+}
+
+.quadrant-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  aspect-ratio: 1;
+  gap: 2px;
+}
+
+.q {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.4s ease;
+}
+
+.q:hover { transform: scale(1.015); z-index: 2; }
+
+/* Quadrants */
+.q-ii {
+  background: var(--blue-dim);
+  border: 1px solid rgba(90, 138, 181, 0.12);
+}
+.q-i {
+  background: var(--gold-dim);
+  border: 2px solid var(--gold);
+  position: relative;
+}
+.q-i::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  box-shadow: 0 0 48px rgba(212, 169, 76, 0.08);
+  pointer-events: none;
+}
+.q-iii {
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+}
+.q-iv {
+  background: var(--red-dim);
+  border: 1px solid rgba(196, 77, 77, 0.12);
+}
+
+.q-label {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.q-i .q-label { color: var(--gold); }
+.q-ii .q-label { color: var(--blue); }
+.q-iv .q-label { color: var(--red); }
+
+.q-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  line-height: 1.3;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.q-i .q-name { color: var(--gold); }
+
+.q-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.q-i .q-desc { color: rgba(212, 169, 76, 0.65); }
+
+.q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  width: fit-content;
+}
+.q-i .q-tag { background: var(--gold); color: var(--bg); font-weight: 600; }
+.q-ii .q-tag { background: rgba(90, 138, 181, 0.15); color: var(--blue); }
+.q-iv .q-tag { background: rgba(196, 77, 77, 0.15); color: var(--red); }
+
+/* Pulse */
+.pulse {
+  width: 7px; height: 7px;
+  background: var(--bg);
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+}
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--bg);
+  animation: pulseAnim 2.2s ease infinite;
+}
+@keyframes pulseAnim {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 0; transform: scale(2.8); }
+}
+
+/* Axis labels */
+.axis-x {
+  position: absolute;
+  bottom: 8px;
+  left: 40px;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.axis-x-center {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.axis-x-center::before {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--text-muted), transparent);
+  margin: 0 auto 6px;
+}
+
+.axis-y {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+.axis-y span {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.axis-y-center {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Right column */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.insight {
+  padding: 24px 28px;
+  background: var(--bg-light);
+  border-left: 2px solid var(--border);
+  transition: border-color 0.4s ease;
+}
+.insight:hover { border-left-color: var(--gold); }
+
+.insight-num {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.insight-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.insight-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+.insight-body strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Three column stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 56px;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+
+.stat {
+  text-align: center;
+  padding: 0 16px;
+}
+.stat:not(:last-child) {
+  border-right: 1px solid var(--border);
+}
+
+.stat-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+/* Pull quote */
+.quote {
+  margin-top: 56px;
+  padding: 36px 40px;
+  border-left: 2px solid var(--gold);
+  opacity: 0;
+  animation: fadeIn 1s ease 0.9s forwards;
+}
+
+.quote p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.quote .attr {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-top: 16px;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* Footer */
+.foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  animation: fadeIn 1s ease 1s forwards;
+}
+
+.foot-brand {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.foot-brand span { color: var(--gold); font-weight: 600; }
+
+.foot-page {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .page { padding: 40px 24px; }
+  .content { grid-template-columns: 1fr; gap: 48px; }
+  .stats { grid-template-columns: 1fr; }
+  .stat { border-right: none !important; padding: 16px 0; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow">TruthShield &mdash; Strategic Framework &nbsp;|&nbsp; 01 / 07</div>
+
+  <div class="title-block">
+    <h1 class="title">THE VISIBILITY GAP</h1>
+    <div class="title-italic">A Design Deficit, Not a Knowledge Deficit</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="content">
+
+    <div class="quadrant-wrap">
+      <div class="axis-y">
+        <span>Low</span>
+        <span class="axis-y-center">Verification Capacity</span>
+        <span>High</span>
+      </div>
+
+      <div class="quadrant-grid">
+        <div class="q q-ii">
+          <div>
+            <div class="q-label">Quadrant II</div>
+            <div class="q-name">Algorithmically Invisible</div>
+            <div class="q-desc">Fact-checkers, institutions, academics. High verification, near-zero platform reach.</div>
+          </div>
+          <div class="q-tag">Current state of truth</div>
+        </div>
+
+        <div class="q q-i">
+          <div>
+            <div class="q-label">Quadrant I &mdash; The Gap</div>
+            <div class="q-name">Verified &amp; Visible</div>
+            <div class="q-desc">Professional-grade verification with platform-native reach. Empirically unoccupied.</div>
+          </div>
+          <div class="q-tag"><span class="pulse"></span> TruthShield</div>
+        </div>
+
+        <div class="q q-iii">
+          <div>
+            <div class="q-label">Quadrant III</div>
+            <div class="q-name">Noise Floor</div>
+            <div class="q-desc">Low-quality content, low reach. Background noise of the internet.</div>
+          </div>
+        </div>
+
+        <div class="q q-iv">
+          <div>
+            <div class="q-label">Quadrant IV</div>
+            <div class="q-name">Algorithmically Native</div>
+            <div class="q-desc">Disinformation networks. Epistemically vacant, optimized for algorithmic amplification.</div>
+          </div>
+          <div class="q-tag">Where disinfo lives</div>
+        </div>
+      </div>
+
+      <div class="axis-x">
+        <span>Low</span>
+        <span>Algorithmic Reach</span>
+        <span>High</span>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="insight">
+        <div class="insight-num">The Problem</div>
+        <div class="insight-title">Anti-Correlation by Design</div>
+        <div class="insight-body">The more verified a source &mdash; institutions, academics, journalists &mdash; the <strong>less reach</strong> it has within high-velocity platform streams. Verification and visibility are structurally decoupled.</div>
+      </div>
+
+      <div class="insight">
+        <div class="insight-num">The Implication</div>
+        <div class="insight-title">Truth is Not Losing on Accuracy</div>
+        <div class="insight-body">We fight <strong>algorithmically native lies</strong> with algorithmically invisible facts. The deficit is in delivery infrastructure, not in knowledge.</div>
+      </div>
+
+      <div class="insight">
+        <div class="insight-num">The Objective</div>
+        <div class="insight-title">Occupy Quadrant I</div>
+        <div class="insight-body">Build systems that achieve <strong>professional-grade verification and platform-native competitiveness</strong> simultaneously. This is TruthShield's operational target.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val">0.1%</div>
+      <div class="stat-label">of users generate 80% of<br>misinformation content</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">26h</div>
+      <div class="stat-label">average time for Community Notes<br>to surface a correction</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">87s</div>
+      <div class="stat-label">TruthShield human review<br>benchmark per intervention</div>
+    </div>
+  </div>
+
+  <!-- Quote -->
+  <div class="quote">
+    <p>Quadrant I &mdash; the combination of high verification and high algorithmic reach &mdash; is the empty operational configuration this framework addresses.</p>
+    <div class="attr">&mdash; Andres (2026), Closing the Visibility Gap</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="foot">
+    <div class="foot-brand"><span>TruthShield</span> &mdash; Cognitive Security Infrastructure</div>
+    <div class="foot-page">Page 3 of 16</div>
+  </div>
+
+</div>
+</body>
+</html>
